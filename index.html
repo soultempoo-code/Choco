@@ -438,8 +438,10 @@ button:focus:not(:focus-visible){outline:none;}button:focus-visible{outline:2px 
 .atelier-head{display:block;width:100%;height:auto;object-fit:contain;border-radius:12px;mask-image:linear-gradient(#000 87%,transparent)}
 .art-choice{width:100%;position:relative;isolation:isolate}.art-choice>img{width:100%;height:auto;display:block;border-radius:10px}
 .art-hit{position:absolute;inset:22% 7% 4%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.mode-hit{inset:12% 1.5% 4%}
-.art-hit button{min-width:0;min-height:0;border:2px solid transparent;border-radius:18px;background:transparent;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative}
-.art-hit button[aria-pressed=true]{border-color:#fff6b5;box-shadow:0 0 0 1px #bd7f29,0 0 9px #ffcb5d,inset 0 0 6px #fff2b2}
+.art-hit button{min-width:0;min-height:0;border:2px solid transparent;border-radius:18px;background:transparent;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;overflow:hidden}
+.art-hit button::before{content:'';position:absolute;inset:0;border-radius:16px;background:linear-gradient(180deg,rgba(255,250,242,.18),rgba(255,241,222,.40));box-shadow:inset 0 0 0 1px rgba(255,247,225,.72),inset 0 0 18px rgba(255,255,255,.14)}
+.art-hit button[aria-pressed=true]{border-color:#fff0b2;box-shadow:0 0 0 1px #bd7f29,0 0 12px #ffbf5e,inset 0 0 8px #fff2ba}
+.art-hit button[aria-pressed=true]::before{background:linear-gradient(180deg,rgba(255,178,204,.10),rgba(233,58,118,.28));box-shadow:inset 0 0 0 1px rgba(255,237,245,.88),inset 0 0 28px rgba(255,77,138,.18)}
 .art-hit button[aria-pressed=true]:after{content:'✓';position:absolute;right:4px;top:1px;color:#fff8cf;background:#a86c32;border:1px solid #ffe6a0;border-radius:50%;width:15px;height:15px;font:bold 10px/14px sans-serif;text-align:center}
 .atelier-play{width:74%;border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation;display:block}.atelier-play img{width:100%;height:auto;display:block;border-radius:10px}.atelier-play:active{transform:scale(.97)}
 #atelier-resume{border:1px solid #c49a62;border-radius:999px;background:#fff5e5;padding:9px 22px;color:#76422a;font-weight:800;cursor:pointer}#atelier-resume[hidden]{display:none!important}
@@ -987,6 +989,23 @@ function useHint() {
 function checkWin() {
   if (gameState !== 'playing') return;
   const { rows, cols } = currentDiff;
+
+  if (playMode === 'custom' && !customEditing) {
+    let allMinesFlagged = true;
+    let hasWrongFlag = false;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const cell = board[r][c];
+        if (cell.mine && !cell.flagged) allMinesFlagged = false;
+        if (!cell.mine && cell.flagged) hasWrongFlag = true;
+      }
+    }
+    if (allMinesFlagged && !hasWrongFlag) {
+      gameOver(true);
+    }
+    return;
+  }
+
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       if (!board[r][c].mine && !board[r][c].revealed) return;
